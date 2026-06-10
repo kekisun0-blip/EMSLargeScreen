@@ -1,0 +1,11 @@
+.DS_Store
+*.log
+.env
+.env.*
+node_modules/
+.cursor/
+.idea/
+.vscode/
+
+# 本地预览缓存
+__pycache__/

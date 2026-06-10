@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>智慧能源物联平台 - 全球能源物联感知与数据指挥中心</title>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Noto+Sans+SC:wght@400;500;700&family=Orbitron:wght@500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/globe.css">
+    <link rel="stylesheet" href="css/globe-datav.css">
+    <script type="importmap">
+    {
+        "imports": {
+            "three": "./third-party/three/three.module.js",
+            "gsap": "./third-party/gsap/index.js"
+        }
+    }
+    </script>
+    <script type="module">
+        import gsap from './third-party/gsap/index.js';
+        window.gsap = gsap;
+            import('./js/globe-three.js').then(function (mod) {
+            window.initThreeGlobe = mod.initThreeGlobe;
+            window.dispatchEvent(new Event('three-globe-ready'));
+        }).catch(function (err) {
+            window.__threeGlobeError = err;
+            console.error('Three.js 模块加载失败：', err);
+            window.dispatchEvent(new CustomEvent('three-globe-error', { detail: err }));
+        });
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/topojson-client@3/dist/topojson-client.min.js"></script>
+</head>
+<body>
+    <div class="dashboard">
+        <div class="bg-grid"></div>
+        <div class="bg-vignette"></div>
+        <div class="scanline-overlay"></div>
+
+        <!-- 顶部导航栏（sc-datav Demo2 风格） -->
+        <header class="header header-datav ui-hidden">
+            <svg class="header-bg" viewBox="0 0 1920 85" preserveAspectRatio="none" aria-hidden="true" fill="none">
+                <path fill="#3061DB" d="M1 2h76.5v2H1zM81.5 2H89v2h-7.5z"/>
+                <path fill="#3061DB" fill-opacity="0.3" d="M92.999 2h527v2h-527z"/>
+                <path fill="#3061DB" d="M625 2h11.5v2H625z"/>
+                <path fill="#3061DB" fill-opacity="0.3" d="M22 83h344.5v2H22zM378.999 83h345v2h-345zM736.499 83h346v2h-346z"/>
+            </svg>
+            <div class="header-content">
+                <div class="header-left">
+                    <div class="logo">
+                        <div class="logo-icon">&#9678;</div>
+                        <div class="logo-text">
+                            <span class="logo-title">智慧能源物联平台</span>
+                            <span class="logo-subtitle">AIOT ENERGY MANAGEMENT PLATFORM</span>
+                        </div>
+                    </div>
+                    <div class="system-status">
+                        <span class="status-dot"></span>
+                        <span>系统在线</span>
+                    </div>
+                </div>
+                <div class="header-title-wrap">
+                    <svg class="title-deco title-deco-left" viewBox="0 0 200 36" preserveAspectRatio="xMinYMid meet" aria-hidden="true">
+                        <g fill="#3061DB">
+                            <path d="M8 18 L28 8 L32 8 L12 18 Z" opacity="0.95"/>
+                            <path d="M18 18 L38 8 L42 8 L22 18 Z" opacity="0.8"/>
+                            <path d="M28 18 L48 8 L52 8 L32 18 Z" opacity="0.65"/>
+                            <path d="M38 18 L58 8 L62 8 L42 18 Z" opacity="0.5"/>
+                            <path d="M48 18 L68 8 L72 8 L52 18 Z" opacity="0.35"/>
+                        </g>
+                        <path d="M72 18 H196" stroke="#3061DB" stroke-width="1.5" opacity="0.7"/>
+                        <path d="M72 22 H160" stroke="#789EFF" stroke-width="1" opacity="0.45"/>
+                        <circle cx="120" cy="18" r="2" fill="#789EFF"/>
+                        <circle cx="148" cy="18" r="1.5" fill="#3061DB" opacity="0.7"/>
+                        <path d="M160 18 H168 V22 H176" stroke="#3061DB" stroke-width="1.2" fill="none" opacity="0.6"/>
+                    </svg>
+                    <div class="header-title">
+                        <svg class="title-hex" viewBox="0 0 640 46" preserveAspectRatio="none" aria-hidden="true">
+                            <defs>
+                                <linearGradient id="titleGlow" x1="0" y1="0" x2="0" y2="1">
+                                    <stop offset="0" stop-color="#789EFF" stop-opacity="0"/>
+                                    <stop offset="0.55" stop-color="#3061DB" stop-opacity="0.15"/>
+                                    <stop offset="1" stop-color="#789EFF" stop-opacity="0.55"/>
+                                </linearGradient>
+                                <linearGradient id="titleEdge" x1="0" y1="0" x2="640" y2="0">
+                                    <stop offset="0" stop-color="#789EFF" stop-opacity="0.2"/>
+                                    <stop offset="0.5" stop-color="#789EFF" stop-opacity="0.85"/>
+                                    <stop offset="1" stop-color="#789EFF" stop-opacity="0.2"/>
+                                </linearGradient>
+                            </defs>
+                            <path fill="url(#titleGlow)" d="M24 23 L72 6 H568 L616 23 L568 40 H72 Z"/>
+                            <path fill="none" stroke="url(#titleEdge)" stroke-width="1.2" d="M24 23 L72 6 H568 L616 23 L568 40 H72 Z"/>
+                            <path stroke="#789EFF" stroke-width="2.5" stroke-linecap="round" opacity="0.9" d="M100 42 H540"/>
+                            <path stroke="#3061DB" stroke-width="6" stroke-linecap="round" opacity="0.25" filter="blur(2px)" d="M120 42 H520"/>
+                        </svg>
+                        <span class="title-text">全球能源物联感知与数据指挥中心</span>
+                    </div>
+                    <svg class="title-deco title-deco-right" viewBox="0 0 200 36" preserveAspectRatio="xMaxYMid meet" aria-hidden="true">
+                        <g fill="#3061DB">
+                            <path d="M192 18 L172 8 L168 8 L188 18 Z" opacity="0.95"/>
+                            <path d="M182 18 L162 8 L158 8 L178 18 Z" opacity="0.8"/>
+                            <path d="M172 18 L152 8 L148 8 L168 18 Z" opacity="0.65"/>
+                            <path d="M162 18 L142 8 L138 8 L158 18 Z" opacity="0.5"/>
+                            <path d="M152 18 L132 8 L128 8 L148 18 Z" opacity="0.35"/>
+                        </g>
+                        <path d="M128 18 H4" stroke="#3061DB" stroke-width="1.5" opacity="0.7"/>
+                        <path d="M128 22 H40" stroke="#789EFF" stroke-width="1" opacity="0.45"/>
+                        <circle cx="80" cy="18" r="2" fill="#789EFF"/>
+                        <circle cx="52" cy="18" r="1.5" fill="#3061DB" opacity="0.7"/>
+                        <path d="M40 18 H32 V22 H24" stroke="#3061DB" stroke-width="1.2" fill="none" opacity="0.6"/>
+                    </svg>
+                </div>
+                <div class="header-right">
+                    <div class="weather">
+                        <span class="weather-text">多云转晴</span>
+                        <span class="weather-temp">18~26°C</span>
+                    </div>
+                    <div class="datetime">
+                        <span class="date" id="currentDate">2025-05-20 14:35:42</span>
+                        <span class="weekday" id="currentWeekday">星期二</span>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- 顶部数据统计栏 -->
+        <div class="top-stats">
+            <div class="stat-card stat-iot ui-hidden">
+                <div class="stat-label">IoT设备连接数</div>
+                <div class="stat-value"><span class="num" id="iotCount">36,524,869</span><span class="unit">台</span></div>
+            </div>
+            <div class="stat-card stat-station ui-hidden">
+                <div class="stat-label">已开通电站总数</div>
+                <div class="stat-value"><span class="num" id="stationCount">12,846</span><span class="stat-arrow">↑</span><span class="unit">座</span></div>
+            </div>
+            <div class="stat-card stat-data ui-hidden">
+                <div class="stat-label">累计数据总量 »</div>
+                <div class="stat-value rolling-numbers">
+                    <span class="roll-num">3</span><span class="roll-comma">,</span>
+                    <span class="roll-num">6</span><span class="roll-num">7</span><span class="roll-num">2</span><span class="roll-comma">,</span>
+                    <span class="roll-num">5</span><span class="roll-num">8</span><span class="roll-num">1</span><span class="roll-comma">,</span>
+                    <span class="roll-num">2</span><span class="roll-num">6</span><span class="roll-num">0</span>
+                    <span class="unit">亿条</span>
+                </div>
+                <div class="realtime-increase">实时增量 <span class="increase-value">+1,245</span> 条/秒</div>
+            </div>
+        </div>
+
+        <!-- 主内容（Demo2：4 列网格，中心无框地球） -->
+        <div class="main-content datav-grid">
+            <!-- 中心地球层：占第 2–3 列，无边框 -->
+            <div class="globe-stage ui-hidden">
+                <div class="globe-container">
+                    <div class="globe-bottom-glow" aria-hidden="true"></div>
+                    <div class="globe-hud-label">GLOBAL ENERGY NETWORK</div>
+                    <div class="globe-hud-coords" id="globeCoords">LAT 52.0° · LNG 10.0° · CORE EU</div>
+                    <div id="globeChart">
+                        <div class="globe-loading" id="globeLoading">地球模型加载中</div>
+                    </div>
+                </div>
+                <div class="bottom-metrics">
+                    <div class="metric-item ui-hidden">
+                        <div class="metric-icon icon-source">&#9741;</div>
+                        <div class="metric-label">数据来源</div>
+                        <div class="metric-value">2,562 <span>种</span></div>
+                    </div>
+                    <div class="metric-item ui-hidden">
+                        <div class="metric-icon icon-node">&#9881;</div>
+                        <div class="metric-label">数据处理节点</div>
+                        <div class="metric-value">1,256 <span>个</span></div>
+                    </div>
+                    <div class="metric-item ui-hidden">
+                        <div class="metric-icon icon-process">&#9783;</div>
+                        <div class="metric-label">今日数据处理量</div>
+                        <div class="metric-value">86.6 <span>亿条</span></div>
+                    </div>
+                    <div class="metric-item ui-hidden">
+                        <div class="metric-icon icon-storage">&#9744;</div>
+                        <div class="metric-label">存储使用率</div>
+                        <div class="metric-value">75.3<span>%</span></div>
+                    </div>
+                    <div class="metric-item ui-hidden">
+                        <div class="metric-icon icon-accuracy">&#9678;</div>
+                        <div class="metric-label">数据准确率</div>
+                        <div class="metric-value">99.97<span>%</span></div>
+                    </div>
+                    <div class="metric-item ui-hidden">
+                        <div class="metric-icon icon-ai">&#10006;</div>
+                        <div class="metric-label">AI分析模型</div>
+                        <div class="metric-value">128 <span>个</span></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 左侧 4 面板 · 第 1 列 -->
+            <div class="panel-card panel-side-left ui-hidden">
+                    <svg class="panel-frame" aria-hidden="true" viewBox="0 0 260 180" preserveAspectRatio="none" fill="none">
+                        <path fill="#3061DB" fill-rule="evenodd" d="M206 10 190 0H9L0 9v171h45l4.5-4h161l4.5 4h45V10h-54Zm53 1h-53.287l-16-10H9.414L1 9.414V179h43.62l4.5-4h161.76l4.5 4H259V11Z"/>
+                        <path fill="#789eff" d="m51 178-2 2h162l-2-2H51ZM0 0v7l7-7H0Z"/>
+                        <path stroke="#789eff" stroke-width="2" d="M1 169v10h10M259 21V11h-10"/>
+                    </svg>
+                    <div class="panel-inner">
+                    <div class="panel-title">设备连接状态</div>
+                    <div class="connection-status">
+                        <div class="donut-chart" id="connectionChart"></div>
+                        <div class="connection-pictorial chart-container" id="connectionPictorial"></div>
+                        <div class="connection-legend">
+                            <div class="legend-item">
+                                <span class="dot green"></span>在线设备<span class="legend-value">36,024,589</span><span class="legend-percent">98.7%</span>
+                            </div>
+                            <div class="legend-item">
+                                <span class="dot orange"></span>离线设备<span class="legend-value">424,152</span><span class="legend-percent">1.1%</span>
+                            </div>
+                            <div class="legend-item">
+                                <span class="dot red"></span>告警设备<span class="legend-value">76,128</span><span class="legend-percent">0.2%</span>
+                            </div>
+                        </div>
+                    </div>
+                    </div>
+            </div>
+
+            <div class="panel-card panel-side-left ui-hidden">
+                    <svg class="panel-frame" aria-hidden="true" viewBox="0 0 260 180" preserveAspectRatio="none" fill="none">
+                        <path fill="#3061DB" fill-rule="evenodd" d="M206 10 190 0H9L0 9v171h45l4.5-4h161l4.5 4h45V10h-54Zm53 1h-53.287l-16-10H9.414L1 9.414V179h43.62l4.5-4h161.76l4.5 4H259V11Z"/>
+                        <path fill="#789eff" d="m51 178-2 2h162l-2-2H51ZM0 0v7l7-7H0Z"/>
+                        <path stroke="#789eff" stroke-width="2" d="M1 169v10h10M259 21V11h-10"/>
+                    </svg>
+                    <div class="panel-inner">
+                    <div class="panel-title">设备接入趋势（万台）</div>
+                    <div class="trend-header">
+                        <span class="trend-badge">近24小时新增 <strong>482.6</strong>万台</span>
+                    </div>
+                    <div class="chart-container" id="trendChart"></div>
+                    </div>
+            </div>
+
+            <div class="panel-card panel-side-left ui-hidden">
+                    <svg class="panel-frame" aria-hidden="true" viewBox="0 0 260 180" preserveAspectRatio="none" fill="none">
+                        <path fill="#3061DB" fill-rule="evenodd" d="M206 10 190 0H9L0 9v171h45l4.5-4h161l4.5 4h45V10h-54Zm53 1h-53.287l-16-10H9.414L1 9.414V179h43.62l4.5-4h161.76l4.5 4H259V11Z"/>
+                        <path fill="#789eff" d="m51 178-2 2h162l-2-2H51ZM0 0v7l7-7H0Z"/>
+                        <path stroke="#789eff" stroke-width="2" d="M1 169v10h10M259 21V11h-10"/>
+                    </svg>
+                    <div class="panel-inner">
+                    <div class="panel-title">设备类型占比</div>
+                    <div class="device-type">
+                        <div class="type-donut" id="typeChart">
+                            <div class="type-center">
+                                <span class="type-num">6</span>
+                                <span class="type-label">设备类型</span>
+                            </div>
+                        </div>
+                        <div class="type-legend">
+                            <div class="legend-item"><span class="dot cyan"></span>智能电表<span class="legend-pct">28.5%</span></div>
+                            <div class="legend-item"><span class="dot blue"></span>逆变器<span class="legend-pct">24.7%</span></div>
+                            <div class="legend-item"><span class="dot green"></span>环境传感器<span class="legend-pct">18.9%</span></div>
+                            <div class="legend-item"><span class="dot purple"></span>电池管理系统<span class="legend-pct">15.3%</span></div>
+                            <div class="legend-item"><span class="dot orange"></span>智能断路器<span class="legend-pct">8.7%</span></div>
+                            <div class="legend-item"><span class="dot gray"></span>其他设备<span class="legend-pct">3.9%</span></div>
+                        </div>
+                    </div>
+                    </div>
+            </div>
+
+            <!-- 右侧 3 面板 · 第 4 列 -->
+            <div class="panel-card panel-side-right ui-hidden">
+                    <svg class="panel-frame" aria-hidden="true" viewBox="0 0 260 180" preserveAspectRatio="none" fill="none">
+                        <path fill="#3061DB" fill-rule="evenodd" d="M206 10 190 0H9L0 9v171h45l4.5-4h161l4.5 4h45V10h-54Zm53 1h-53.287l-16-10H9.414L1 9.414V179h43.62l4.5-4h161.76l4.5 4H259V11Z"/>
+                        <path fill="#789eff" d="m51 178-2 2h162l-2-2H51ZM0 0v7l7-7H0Z"/>
+                        <path stroke="#789eff" stroke-width="2" d="M1 169v10h10M259 21V11h-10"/>
+                    </svg>
+                    <div class="panel-inner">
+                    <div class="panel-title">数据流量趋势（条/秒）</div>
+                    <div class="flow-header">
+                        <span>当前 <strong class="highlight-num">41,245</strong> 条/秒</span>
+                    </div>
+                    <div class="chart-container" id="flowChart"></div>
+                    </div>
+            </div>
+
+            <div class="panel-card panel-side-right ui-hidden">
+                    <svg class="panel-frame" aria-hidden="true" viewBox="0 0 260 180" preserveAspectRatio="none" fill="none">
+                        <path fill="#3061DB" fill-rule="evenodd" d="M206 10 190 0H9L0 9v171h45l4.5-4h161l4.5 4h45V10h-54Zm53 1h-53.287l-16-10H9.414L1 9.414V179h43.62l4.5-4h161.76l4.5 4H259V11Z"/>
+                        <path fill="#789eff" d="m51 178-2 2h162l-2-2H51ZM0 0v7l7-7H0Z"/>
+                        <path stroke="#789eff" stroke-width="2" d="M1 169v10h10M259 21V11h-10"/>
+                    </svg>
+                    <div class="panel-inner">
+                    <div class="panel-title">数据来源分布</div>
+                    <div class="source-map" id="sourceMap">
+                        <div id="mapChart"></div>
+                        <div class="map-label label-europe">欧洲<br>27.1%</div>
+                        <div class="map-label label-asia">亚洲<br>38.6%</div>
+                        <div class="map-label label-namerica">北美洲<br>12.4%</div>
+                        <div class="map-label label-africa">非洲<br>6.2%</div>
+                        <div class="map-label label-samerica">南美洲<br>8.7%</div>
+                        <div class="map-label label-oceania">大洋洲<br>7.0%</div>
+                    </div>
+                    </div>
+            </div>
+
+            <div class="panel-card panel-side-right ui-hidden">
+                    <svg class="panel-frame" aria-hidden="true" viewBox="0 0 260 180" preserveAspectRatio="none" fill="none">
+                        <path fill="#3061DB" fill-rule="evenodd" d="M206 10 190 0H9L0 9v171h45l4.5-4h161l4.5 4h45V10h-54Zm53 1h-53.287l-16-10H9.414L1 9.414V179h43.62l4.5-4h161.76l4.5 4H259V11Z"/>
+                        <path fill="#789eff" d="m51 178-2 2h162l-2-2H51ZM0 0v7l7-7H0Z"/>
+                        <path stroke="#789eff" stroke-width="2" d="M1 169v10h10M259 21V11h-10"/>
+                    </svg>
+                    <div class="panel-inner">
+                    <div class="panel-title">告警统计（今日）</div>
+                    <div class="alarm-stats">
+                        <div class="alarm-donut" id="alarmChart">
+                            <div class="alarm-center">
+                                <span class="alarm-num">1,246</span>
+                                <span class="alarm-label">总告警</span>
+                            </div>
+                        </div>
+                        <div class="alarm-legend">
+                            <div class="legend-item"><span class="dot alarm-red"></span>紧急告警<span class="legend-value">124</span><span class="legend-percent">10.0%</span></div>
+                            <div class="legend-item"><span class="dot alarm-orange"></span>重要告警<span class="legend-value">368</span><span class="legend-percent">29.6%</span></div>
+                            <div class="legend-item"><span class="dot alarm-blue"></span>次要告警<span class="legend-value">654</span><span class="legend-percent">52.6%</span></div>
+                            <div class="legend-item"><span class="dot alarm-cyan"></span>提示告警<span class="legend-value">100</span><span class="legend-percent">8.0%</span></div>
+                        </div>
+                    </div>
+                    </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/globe-charts-datav.js"></script>
+    <script src="js/globe.js"></script>
+</body>
+</html>
